@@ -36,10 +36,11 @@ run cp -f "$SRC"/themes/assets/*.jpg "$DEST_RUN/assets/"
 if grep -qF "$MARK" "$GO" 2>/dev/null; then
     echo "== $GO already has the restore line"
 else
-    echo "== adding the restore line to $GO"
+    echo "== adding the restore line to $GO (backing it up first)"
     if [ "$DRY" = 1 ]; then
         echo "would append: $MARK + cp -f $DEST_BOOT/*.css $DEST_RUN/"
     else
+        cp -f "$GO" "$GO.bak-glass-$(date +%Y%m%d-%H%M%S)"
         {
             echo "$MARK"
             echo "mkdir -p $DEST_RUN/assets"
