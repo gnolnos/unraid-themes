@@ -4,9 +4,10 @@ Glass themes for the unRAID 7.x WebUI: a deep sci-fi wallpaper under frosted
 panels, with the accent colour doing the work. Eight colours, each in a dark and
 a light sheet (16 themes), all generated from one palette table.
 
-These are **native Dynamix themes** — drop the CSS in and the theme appears in
-*Settings → Display Settings → Theme*, login screen included. No plugin and no
-JavaScript.
+These are **native Dynamix themes**: drop the CSS in and the theme appears in
+*Settings → Display Settings → Theme*. No plugin and no JavaScript. Authenticated
+pages are themed; the login page keeps Unraid's own design (it does not load a
+theme sheet at all — see below).
 
 ![sheet](docs/sheet.jpg)
 
@@ -23,8 +24,11 @@ JavaScript.
 | Pink | `#f9a8d4` | magenta glow, playful |
 | Yellow | `#fbbf24` | bumblebee amber |
 
-Every colour ships as `<colour>-dark.css` and `<colour>-light.css`. The light
-sheets keep the same wallpaper under a 74 % white scrim, so the art is still
+Every colour ships twice: `native/black-<colour>.css` (dark, top navigation) and
+`native/white-<colour>.css` (light, top navigation) — those are the ones the
+dropdown lists, and the prefix is what Unraid reads. `themes/<colour>-<mode>.css`
+holds the same CSS without the prefix, for pasting into a CSS-injection plugin.
+The light sheets keep the wallpaper under a white scrim, so the art is still
 visible while text stays readable.
 
 ## Install
@@ -42,6 +46,31 @@ Then pick a theme in *Settings → Display Settings → Theme*. Switch back to
 `black` / `azure` / `white` to undo.
 
 Uninstall: `./uninstall.sh --yes` (it backs up `/boot/config/go` first).
+
+## What Unraid 7.3 actually allows
+
+Read from the shipped PHP, then verified against a live box:
+
+- `ThemeHelper::__construct()` does `strtok($theme, '-')` and then only knows
+  `black`, `white`, `gray`, `azure`. Those four decide the layout class and the
+  dark/light flag. A file named `blue-dark` classifies as `blue`: no layout class,
+  no dark flag. **That is why the files are prefixed** — `black-<colour>` gets the
+  top-nav dark layout, `white-<colour>` the top-nav light one. Swap in `gray-`
+  (sidebar dark) or `azure-` (sidebar light) if you prefer the sidebar layout.
+- `web-components-extractor.php` sets `--theme-dark-mode` with
+  `in_array($theme, ['gray','black'], true)` — an exact match on the whole theme
+  name. A custom name can never match, so every generated sheet bakes its own
+  values into `.unapi` instead of relying on a `.dark` class that never arrives.
+- The dashboard components are Tailwind-based and define 44 `--ui-*` tokens on
+  `.unapi`. Inheriting a value from `:root` is not enough — their own rule shadows
+  it, so each sheet also sets `--ui-color-primary-*` / `--ui-color-neutral-*` and
+  the `--ui-bg/-border/-text` set on `html .unapi, html .unapi.dark, html .unapi.light`.
+  Measured on a live 7.3.5 box: `--ui-color-primary-500` resolves to the theme's
+  accent instead of Unraid's stock orange, `--ui-bg` to the theme's translucent
+  panel colour.
+- The login page does **not** include `webGui/styles/themes/<theme>.css` (checked:
+  zero references in the anonymous HTML), and everything under `/webGui/styles/themes/`
+  is behind the session gate, so the login screen cannot be themed this way.
 
 ## Why this is only custom properties
 
@@ -76,9 +105,10 @@ no stock photography in here).
 ## Layout
 
 ```
-generate.py            palette table -> themes/*.css
+generate.py            palette table -> themes/*.css + native/*.css
 build_preview.py       preview.html (mock WebUI, all 16 themes)
-themes/<c>-<mode>.css   82 tokens + glass rules + wallpaper
+native/<layout>-<c>.css dropdown-installable (prefix matters)
+themes/<c>-<mode>.css   same CSS, paste-ready for injection
 themes/assets/*.jpg     the 8 wallpapers
 install.sh             flash copy + /boot/config/go restore line
 uninstall.sh           undo, with a backup of go

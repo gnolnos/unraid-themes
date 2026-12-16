@@ -39,6 +39,47 @@ PALETTES = {
     "yellow": dict(accent="#fbbf24", strong="#f59e0b", deep="#8a5306", page="#17120a", page_light="#fefaf0"),
 }
 
+
+# --- Tailwind CSS 3 ramps (MIT) -------------------------------------------- #
+# The 7.3 dashboard is built from web components that define their own tokens on
+# `.unapi` (44 custom properties). They read a colour *ramp*, not a single hex,
+# so a theme has to supply the ramp or the components keep their own orange/grey.
+STEPS = (50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950)
+
+RAMPS = {
+    "blue": ["#eff6ff", "#dbeafe", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6",
+             "#2563eb", "#1d4ed8", "#1e40af", "#1e3a8a", "#172554"],
+    "green": ["#f7fee7", "#ecfccb", "#d9f99d", "#bef264", "#a3e635", "#84cc16",
+              "#65a30d", "#4d7c0f", "#3f6212", "#365314", "#1a2e05"],
+    "red": ["#fef2f2", "#fee2e2", "#fecaca", "#fca5a5", "#f87171", "#ef4444",
+            "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d", "#450a0a"],
+    "purple": ["#f5f3ff", "#ede9fe", "#ddd6fe", "#c4b5fd", "#a78bfa", "#8b5cf6",
+               "#7c3aed", "#6d28d9", "#5b21b6", "#4c1d95", "#2e1065"],
+    "orange": ["#fff7ed", "#ffedd5", "#fed7aa", "#fdba74", "#fb923c", "#f97316",
+               "#ea580c", "#c2410c", "#9a3412", "#7c2d12", "#431407"],
+    "space": ["#f0f9ff", "#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0ea5e9",
+              "#0284c7", "#0369a1", "#075985", "#0c4a6e", "#082f49"],
+    "pink": ["#fdf2f8", "#fce7f3", "#fbcfe8", "#f9a8d4", "#f472b6", "#ec4899",
+             "#db2777", "#be185d", "#9d174d", "#831843", "#500724"],
+    "yellow": ["#fffbeb", "#fef3c7", "#fde68a", "#fcd34d", "#fbbf24", "#f59e0b",
+               "#d97706", "#b45309", "#92400e", "#78350f", "#451a03"],
+}
+
+NEUTRALS = {
+    "slate": ["#f8fafc", "#f1f5f9", "#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b",
+              "#475569", "#334155", "#1e293b", "#0f172a", "#020617"],
+    "zinc": ["#fafafa", "#f4f4f5", "#e4e4e7", "#d4d4d8", "#a1a1aa", "#71717a",
+             "#52525b", "#3f3f46", "#27272a", "#18181b", "#09090b"],
+    "stone": ["#fafaf9", "#f5f5f4", "#e7e5e4", "#d6d3d1", "#a8a29e", "#78716c",
+              "#57534e", "#44403c", "#292524", "#1c1917", "#0c0a09"],
+}
+
+# which neutral family each accent reads best against
+NEUTRAL_OF = {
+    "blue": "slate", "space": "slate", "purple": "slate", "green": "stone",
+    "red": "zinc", "orange": "stone", "pink": "zinc", "yellow": "stone",
+}
+
 NAMES = {
     "blue": "Blue", "green": "Green", "red": "Red", "purple": "Purple",
     "orange": "Orange", "space": "Space", "pink": "Pink", "yellow": "Yellow",
@@ -246,8 +287,10 @@ def render(colour, mode, dark, p, vars_, scrim, scrim2, accent):
     for key, value in vars_.items():
         lines.append(f"    {key}: {value};")
 
+    lines += ["}"]
+    lines += component_css(colour, dark)
+
     lines += [
-        "}",
         "",
         "/* Wallpaper: a scrim over the generated scene keeps text contrast intact",
         "   and stops the image from competing with tables in the middle of the",
@@ -333,18 +376,91 @@ def render(colour, mode, dark, p, vars_, scrim, scrim2, accent):
     return "\n".join(lines)
 
 
+DARK_UI = {
+    "--ui-primary": "var(--ui-color-primary-400)",
+    "--ui-secondary": "var(--ui-color-neutral-400)",
+    "--ui-text-dimmed": "var(--ui-color-neutral-500)",
+    "--ui-text-muted": "var(--ui-color-neutral-400)",
+    "--ui-text-toned": "var(--ui-color-neutral-300)",
+    "--ui-text": "var(--ui-color-neutral-200)",
+    "--ui-text-highlighted": "#ffffff",
+    "--ui-bg": "rgba(9, 12, 18, 0.62)",
+    "--ui-bg-muted": "rgba(9, 12, 18, 0.44)",
+    "--ui-bg-elevated": "rgba(17, 22, 31, 0.72)",
+    "--ui-bg-accented": "rgba(255, 255, 255, 0.06)",
+    "--ui-border": "rgba(255, 255, 255, 0.12)",
+    "--ui-border-muted": "rgba(255, 255, 255, 0.08)",
+    "--ui-border-accented": "rgba(255, 255, 255, 0.18)",
+}
+
+LIGHT_UI = {
+    "--ui-primary": "var(--ui-color-primary-600)",
+    "--ui-secondary": "var(--ui-color-neutral-500)",
+    "--ui-text-dimmed": "var(--ui-color-neutral-400)",
+    "--ui-text-muted": "var(--ui-color-neutral-500)",
+    "--ui-text-toned": "var(--ui-color-neutral-600)",
+    "--ui-text": "var(--ui-color-neutral-700)",
+    "--ui-text-highlighted": "var(--ui-color-neutral-900)",
+    "--ui-bg": "rgba(255, 255, 255, 0.72)",
+    "--ui-bg-muted": "rgba(255, 255, 255, 0.52)",
+    "--ui-bg-elevated": "rgba(255, 255, 255, 0.86)",
+    "--ui-bg-accented": "rgba(0, 0, 0, 0.04)",
+    "--ui-border": "rgba(0, 0, 0, 0.14)",
+    "--ui-border-muted": "rgba(0, 0, 0, 0.09)",
+    "--ui-border-accented": "rgba(0, 0, 0, 0.20)",
+}
+
+
+def component_css(colour, dark):
+    """Tokens for the web components (.unapi) that draw the 7.3 dashboard.
+
+    They define their own scale on `.unapi`, so a value inherited from :root is
+    shadowed by their own rule. `html .unapi` has one more simple selector, which
+    wins on specificity no matter which stylesheet the page loads last.
+    """
+    accent, neutral = RAMPS[colour], NEUTRALS[NEUTRAL_OF[colour]]
+    # The components define --ui-bg/-border/-text on `.unapi.dark` and
+    # `.unapi.light`, which outranks a single-class selector. Unraid only adds
+    # those classes for its own four theme names, so the block has to cover the
+    # bare `.unapi` case as well - hence three selectors, same declarations.
+    lines = ["", "/* ---- stock dashboard components (Tailwind token scale) ---- */",
+             "html .unapi, html .unapi.dark, html .unapi.light {"]
+    for step, value in zip(STEPS, accent):
+        lines.append(f"    --ui-color-primary-{step}: {value};")
+    for step, value in zip(STEPS, neutral):
+        lines.append(f"    --ui-color-neutral-{step}: {value};")
+    lines.append("    --ui-radius: 10px;")
+    for key, value in (DARK_UI if dark else LIGHT_UI).items():
+        lines.append(f"    {key}: {value};")
+    lines.append("}")
+    return lines
+
+
+LAYOUT_PREFIX = {"dark": "black", "light": "white"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", default=None)
     here = pathlib.Path(__file__).resolve().parent
-    outdir = here / "themes"
+    outdir = here / "themes"          # paste-ready, for CSS injection
+    nativedir = here / "native"       # dropdown-installable
     outdir.mkdir(exist_ok=True)
+    nativedir.mkdir(exist_ok=True)
     names = ap.parse_args(argv).only or list(PALETTES)
     for colour in names:
         for mode in ("dark", "light"):
             css = build(colour, mode)
             path = outdir / f"{colour}-{mode}.css"
             path.write_text(css, encoding="utf-8", newline="\n")
+            # ThemeHelper does strtok($theme, '-') and then only knows
+            # black/white/gray/azure, so a file called blue-dark classifies as
+            # "blue": no layout class, and --theme-dark-mode is forced to 0. The
+            # prefix is therefore not cosmetic - it decides the layout and the
+            # dark/light flag: black = top nav + dark, white = top nav + light,
+            # gray = sidebar + dark, azure = sidebar + light.
+            native = nativedir / f"{LAYOUT_PREFIX[mode]}-{colour}.css"
+            native.write_text(css, encoding="utf-8", newline="\n")
             p = PALETTES[colour]
             fg = "#e8eef7" if mode == "dark" else "#16202e"
             bg = p["page"] if mode == "dark" else p["page_light"]

@@ -96,6 +96,47 @@
     --dynamix-box-text-color: #16202e;
 }
 
+/* ---- stock dashboard components (Tailwind token scale) ---- */
+html .unapi, html .unapi.dark, html .unapi.light {
+    --ui-color-primary-50: #f5f3ff;
+    --ui-color-primary-100: #ede9fe;
+    --ui-color-primary-200: #ddd6fe;
+    --ui-color-primary-300: #c4b5fd;
+    --ui-color-primary-400: #a78bfa;
+    --ui-color-primary-500: #8b5cf6;
+    --ui-color-primary-600: #7c3aed;
+    --ui-color-primary-700: #6d28d9;
+    --ui-color-primary-800: #5b21b6;
+    --ui-color-primary-900: #4c1d95;
+    --ui-color-primary-950: #2e1065;
+    --ui-color-neutral-50: #f8fafc;
+    --ui-color-neutral-100: #f1f5f9;
+    --ui-color-neutral-200: #e2e8f0;
+    --ui-color-neutral-300: #cbd5e1;
+    --ui-color-neutral-400: #94a3b8;
+    --ui-color-neutral-500: #64748b;
+    --ui-color-neutral-600: #475569;
+    --ui-color-neutral-700: #334155;
+    --ui-color-neutral-800: #1e293b;
+    --ui-color-neutral-900: #0f172a;
+    --ui-color-neutral-950: #020617;
+    --ui-radius: 10px;
+    --ui-primary: var(--ui-color-primary-600);
+    --ui-secondary: var(--ui-color-neutral-500);
+    --ui-text-dimmed: var(--ui-color-neutral-400);
+    --ui-text-muted: var(--ui-color-neutral-500);
+    --ui-text-toned: var(--ui-color-neutral-600);
+    --ui-text: var(--ui-color-neutral-700);
+    --ui-text-highlighted: var(--ui-color-neutral-900);
+    --ui-bg: rgba(255, 255, 255, 0.72);
+    --ui-bg-muted: rgba(255, 255, 255, 0.52);
+    --ui-bg-elevated: rgba(255, 255, 255, 0.86);
+    --ui-bg-accented: rgba(0, 0, 0, 0.04);
+    --ui-border: rgba(0, 0, 0, 0.14);
+    --ui-border-muted: rgba(0, 0, 0, 0.09);
+    --ui-border-accented: rgba(0, 0, 0, 0.20);
+}
+
 /* Wallpaper: a scrim over the generated scene keeps text contrast intact
    and stops the image from competing with tables in the middle of the
    screen. Fixed so long pages do not slide the horizon around. */

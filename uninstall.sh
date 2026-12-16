@@ -18,11 +18,10 @@ YES=0
 
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 
-echo "themes to remove:"
+echo "themes to remove (flash):"
 ls -1 "$DEST_BOOT"/*.css 2>/dev/null || echo "  (none on flash)"
+echo "themes to remove (runtime): black-*.css white-*.css from this repo"
 echo "wallpapers: $(ls -1 "$DEST_BOOT"/assets/*.jpg 2>/dev/null | wc -l)"
-echo "flash dir:  $DEST_BOOT"
-echo "runtime:    $DEST_RUN/<colour>-<mode>.css + assets/epic-calm-*.jpg"
 echo "go file:    strip the '$MARK' block"
 
 if [ "$YES" != 1 ]; then
@@ -31,15 +30,21 @@ if [ "$YES" != 1 ]; then
     exit 0
 fi
 
-if [ -f "$GO" ]; then
+# Drop the marker line and the three lines it introduced. Never touch anything
+# else in go - that file is what starts the array.
+if [ -f "$GO" ] && grep -qF "$MARK" "$GO"; then
     cp -f "$GO" "$GO.bak-unraid-glass-$(date +%Y%m%d-%H%M%S)"
-    grep -vF -A3 "$MARK" "$GO" > "$GO.new" || true
+    awk -v m="$MARK" 'index($0,m)==1 {skip=3; next} skip>0 {skip--; next} {print}' "$GO" > "$GO.new"
     cat "$GO.new" > "$GO"
     rm -f "$GO.new"
+    echo "go: marker block removed"
 fi
 
-rm -f "$DEST_RUN"/{blue,green,red,purple,orange,space,pink,yellow}-{dark,light}.css
-rm -f "$DEST_RUN"/assets/epic-calm-*.jpg
+# Only names this repo creates. black.css / white.css / gray.css / azure.css are
+# Unraid's own themes and must survive.
+rm -f "$DEST_RUN"/black-*.css "$DEST_RUN"/white-*.css 2>/dev/null || true
+rm -f "$DEST_RUN"/{blue,green,red,purple,orange,space,pink,yellow}-{dark,light}.css 2>/dev/null || true
+rm -f "$DEST_RUN"/assets/epic-calm-*.jpg 2>/dev/null || true
 rm -rf "$DEST_BOOT"
 
 echo "removed. switch the theme in Settings -> Display Settings back to black/azure/white."

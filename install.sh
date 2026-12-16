@@ -22,14 +22,15 @@ run() { if [ "$DRY" = 1 ]; then echo "would: $*"; else "$@"; fi; }
 
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 [ -d "$DEST_RUN" ] || { echo "not an Unraid box: $DEST_RUN missing" >&2; exit 1; }
+[ -d "$SRC/native" ] || { echo "native/ missing - run generate.py first" >&2; exit 1; }
 
 echo "== copying themes to flash ($DEST_BOOT)"
 run mkdir -p "$DEST_BOOT/assets"
-run cp -f "$SRC"/themes/*.css "$DEST_BOOT/"
+run cp -f "$SRC"/native/*.css "$DEST_BOOT/"
 run cp -f "$SRC"/themes/assets/*.jpg "$DEST_BOOT/assets/"
 
 echo "== installing into the running webGUI ($DEST_RUN)"
-run cp -f "$SRC"/themes/*.css "$DEST_RUN/"
+run cp -f "$SRC"/native/*.css "$DEST_RUN/"
 run mkdir -p "$DEST_RUN/assets"
 run cp -f "$SRC"/themes/assets/*.jpg "$DEST_RUN/assets/"
 
@@ -54,15 +55,20 @@ cat <<'EOF'
 
 Done. In the WebUI go to Settings -> Display Settings -> Theme and pick one:
 
-    Blue Dark       Blue Light
-    Green Dark      Green Light
-    Red Dark        Red Light
-    Purple Dark     Purple Light
-    Orange Dark     Orange Light
-    Space Dark      Space Light
-    Pink Dark       Pink Light
-    Yellow Dark     Yellow Light
+    Black Blue     White Blue
+    Black Green    White Green
+    Black Red      White Red
+    Black Purple   White Purple
+    Black Orange   White Orange
+    Black Space    White Space
+    Black Pink     White Pink
+    Black Yellow   White Yellow
 
-The login screen uses the same file, so it changes too. The wallpaper lives in
-webGui/styles/themes/assets/ - swap in your own image by keeping the filename.
+"Black" = top navigation, dark. "White" = top navigation, light. The prefix is
+what makes Unraid pick the layout and the dark/light flag - it only knows black,
+white, gray and azure. Swap the prefix to gray (sidebar, dark) or azure (sidebar,
+light) if you prefer the sidebar layout.
+
+The wallpaper lives in webGui/styles/themes/assets/ - swap in your own image by
+keeping the filename.
 EOF
