@@ -20,7 +20,7 @@
     /* ---- text ---- */
     --text-color: #e8eef7;
     --alt-text-color: #84828e;
-    --disabled-text-color: #635e6a;
+    --disabled-text-color: #696876;
     --inverse-text-color: #ffffff;
     --link-text-color: #f9a8d4;
     --blockquote-text-color: #84828e;
@@ -79,7 +79,7 @@
     --shade-bg-color: rgba(26, 7, 16, 0.72);
     --dynamix-ui-dropdownchecklist-color: #e8eef7;
     --dynamix-ui-dropdownchecklist-color-alt1: #84828e;
-    --dynamix-ui-dropdownchecklist-color-alt2: #635e6a;
+    --dynamix-ui-dropdownchecklist-color-alt2: #696876;
     --dynamix-ui-dropdownchecklist-dropcontainer-border-color: rgba(249, 168, 212, 0.3);
     --dynamix-ui-state-active-border-color: #f9a8d4;
     --dynamix-sweet-alert-text-color: #e8eef7;

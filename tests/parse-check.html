@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>parse check</title></head>
+<body><pre id="out">running…</pre>
+<script>
+const COLOURS = ["blue","green","red","purple","orange","space","pink","yellow"];
+const MODES = ["dark","light"];
+(async () => {
+  const rows = [], problems = [];
+  for (const c of COLOURS) for (const m of MODES) {
+    const name = `${c}-${m}`;
+    const css = await (await fetch(`../themes/${name}.css`)).text();
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.appendChild(style);
+    const tokens = document.styleSheets[document.styleSheets.length - 1].cssRules.length;
+    const cs = getComputedStyle(document.documentElement);
+    const text = cs.getPropertyValue("--text-color").trim();
+    const bg = cs.getPropertyValue("--background-color").trim();
+    const wallpaper = cs.getPropertyValue("--ut-wallpaper").trim();
+    const bodyBg = getComputedStyle(document.body).backgroundImage;
+    rows.push(`${name}: rules=${tokens} text=${text} page=${bg} wallpaper=${wallpaper ? "yes" : "NO"} bodyBg=${bodyBg.includes("url") ? "url" : "no-url"}`);
+    if (!/^#[0-9a-f]{6}$/i.test(text)) problems.push(`${name}: --text-color not a hex (${text})`);
+    if (!wallpaper) problems.push(`${name}: --ut-wallpaper missing`);
+    if (!bodyBg.includes("url")) problems.push(`${name}: body has no background-image`);
+    document.head.removeChild(style);
+  }
+  document.getElementById("out").textContent =
+    rows.join("\n") + "\n\nproblems: " + (problems.length ? problems.join("; ") : "none");
+})();
+</script></body></html>

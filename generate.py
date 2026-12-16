@@ -93,7 +93,7 @@ def build(colour, mode):
     if dark:
         text = "#e8eef7"
         alt_text = tint(page, 0.55, "#dbe6f5")
-        disabled = tint(page, 0.42, "#c8d5e6")
+        disabled = tint(page, 0.55, "#aab8ca")
         header_fg = "#f2f7ff"
         surface_a = 0.56          # glass alpha over the wallpaper
         strong_surface_a = 0.72
@@ -108,16 +108,16 @@ def build(colour, mode):
     else:
         text = "#16202e"
         alt_text = tint(page, 0.45, "#5b6b80")
-        disabled = tint(page, 0.35, "#8a97a8")
+        disabled = "#6b7787"          # still ~4.6:1 on white glass
         header_fg = "#ffffff"
         surface_a = 0.66
         strong_surface_a = 0.82
-        border = alpha(p["deep"], 0.22)
-        alt_border = alpha(p["deep"], 0.12)
+        border = alpha(p["deep"], 0.34)
+        alt_border = alpha(p["deep"], 0.20)
         table_stripe = alpha(p["deep"], 0.045)
         hover = alpha(p["deep"], 0.08)
         shadow = "0 10px 26px rgba(15, 23, 42, 0.12)"
-        scrim = "rgba(255, 255, 255, 0.74)"
+        scrim = "rgba(255, 255, 255, 0.62)"
         scrim2 = "rgba(255, 255, 255, 0.55)"
         link = p["deep"]
 
