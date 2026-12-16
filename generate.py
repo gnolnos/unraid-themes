@@ -288,6 +288,8 @@ def render(colour, mode, dark, p, vars_, scrim, scrim2, accent):
         lines.append(f"    {key}: {value};")
 
     lines += ["}"]
+    lines += ["", "/* flip a light-on-transparent mark when the page is light */",
+              f":root {{ --ut-logo-invert: {0 if dark else 1}; }}"]
     lines += component_css(colour, dark)
 
     lines += [

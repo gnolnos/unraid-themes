@@ -5,3 +5,4 @@ __pycache__/
 # generated locally, not needed in git
 preview.html
 docs/.cache/
+local/

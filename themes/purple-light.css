@@ -96,6 +96,9 @@
     --dynamix-box-text-color: #16202e;
 }
 
+/* flip a light-on-transparent mark when the page is light */
+:root { --ut-logo-invert: 1; }
+
 /* ---- stock dashboard components (Tailwind token scale) ---- */
 html .unapi, html .unapi.dark, html .unapi.light {
     --ui-color-primary-50: #f5f3ff;

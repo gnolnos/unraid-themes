@@ -29,13 +29,73 @@ run mkdir -p "$DEST_BOOT/assets"
 run cp -f "$SRC"/native/*.css "$DEST_BOOT/"
 run cp -f "$SRC"/themes/assets/*.jpg "$DEST_BOOT/assets/"
 
+# A sheet that is no longer produced by generate.py (renamed, retired) would still
+# be in the runtime dir after the copy below - and an old name that Unraid cannot
+# classify shows up in the Theme dropdown looking broken. Park it instead of
+# deleting it: flash/inject/ is where pasted-ready copies live anyway.
+if [ "$DRY" = 1 ]; then
+    echo "would park retired sheets in $DEST_BOOT/inject"
+else
+    mkdir -p "$DEST_BOOT/inject"
+    for f in "$DEST_BOOT"/*.css; do
+        [ -e "$f" ] || continue
+        [ -e "$SRC/native/$(basename "$f")" ] || mv -f "$f" "$DEST_BOOT/inject/"
+    done
+fi
+
+# Local-only extras. Everything under local/ is yours and stays off the repo, so a
+# personal mark never ships to anyone else. logo.css is appended to every sheet
+# (the flash copy is the master, so the runtime copy inherits it).
+LOGO_MARK="unraid-glass-themes: local logo"
+if [ -d "$SRC/local" ]; then
+    if [ -f "$SRC/local/logo.css" ]; then
+        echo "== adding local/logo.css to every sheet"
+        if [ "$DRY" = 1 ]; then
+            echo "would append local/logo.css to $(ls -1 "$DEST_BOOT"/*.css 2>/dev/null | wc -l) sheets"
+        else
+            for f in "$DEST_BOOT"/*.css; do
+                grep -qF "$LOGO_MARK" "$f" || cat "$SRC/local/logo.css" >> "$f"
+            done
+        fi
+    fi
+    if ls "$SRC"/local/*.png >/dev/null 2>&1; then
+        echo "== copying local marks to assets"
+        run cp -f "$SRC"/local/*.png "$DEST_BOOT/assets/"
+    fi
+fi
+
 echo "== installing into the running webGUI ($DEST_RUN)"
-run cp -f "$SRC"/native/*.css "$DEST_RUN/"
+run cp -f "$DEST_BOOT"/*.css "$DEST_RUN/"
 run mkdir -p "$DEST_RUN/assets"
-run cp -f "$SRC"/themes/assets/*.jpg "$DEST_RUN/assets/"
+run cp -f "$DEST_BOOT"/assets/*.jpg "$DEST_RUN/assets/"
+run cp -f "$DEST_BOOT"/assets/*.png "$DEST_RUN/assets/"
 
 if grep -qF "$MARK" "$GO" 2>/dev/null; then
-    echo "== $GO already has the restore line"
+    # An older install restored only *.jpg. Rewrite the whole block (it is ours) so
+    # a local mark survives a reboot too.
+    if ! grep -qF 'assets/* /usr/local/emhttp/webGui/styles/themes/assets/' "$GO"; then
+        echo "== widening the assets line in $GO (backing it up first)"
+        if [ "$DRY" = 1 ]; then
+            echo "would rewrite the restore block to copy the whole assets dir"
+        else
+            cp -f "$GO" "$GO.bak-glass-$(date +%Y%m%d-%H%M%S)"
+            awk -v m="$MARK" 'index($0,m)==1 {skip=3; next} skip>0 {skip--; next} {print}' "$GO" > "$GO.new"
+            {
+                printf '%s
+' "$MARK"
+                printf '%s
+' "mkdir -p $DEST_RUN/assets"
+                printf '%s
+' "cp -f $DEST_BOOT/*.css $DEST_RUN/ 2>/dev/null"
+                printf '%s
+' "cp -f $DEST_BOOT/assets/* $DEST_RUN/assets/ 2>/dev/null"
+            } >> "$GO.new"
+            cat "$GO.new" > "$GO"
+            rm -f "$GO.new"
+        fi
+    else
+        echo "== $GO already has the restore line"
+    fi
 else
     echo "== adding the restore line to $GO (backing it up first)"
     if [ "$DRY" = 1 ]; then
@@ -46,7 +106,7 @@ else
             echo "$MARK"
             echo "mkdir -p $DEST_RUN/assets"
             echo "cp -f $DEST_BOOT/*.css $DEST_RUN/ 2>/dev/null"
-            echo "cp -f $DEST_BOOT/assets/*.jpg $DEST_RUN/assets/ 2>/dev/null"
+            echo "cp -f $DEST_BOOT/assets/* $DEST_RUN/assets/ 2>/dev/null"
         } >> "$GO"
     fi
 fi
