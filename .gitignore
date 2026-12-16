@@ -1,0 +1,7 @@
+# build artefacts
+__pycache__/
+*.pyc
+
+# generated locally, not needed in git
+preview.html
+docs/.cache/
