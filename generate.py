@@ -110,14 +110,14 @@ def build(colour, mode):
         alt_text = tint(page, 0.45, "#5b6b80")
         disabled = "#6b7787"          # still ~4.6:1 on white glass
         header_fg = "#ffffff"
-        surface_a = 0.66
-        strong_surface_a = 0.82
-        border = alpha(p["deep"], 0.34)
+        surface_a = 0.80
+        strong_surface_a = 0.92
+        border = alpha(p["deep"], 0.45)
         alt_border = alpha(p["deep"], 0.20)
         table_stripe = alpha(p["deep"], 0.045)
         hover = alpha(p["deep"], 0.08)
         shadow = "0 10px 26px rgba(15, 23, 42, 0.12)"
-        scrim = "rgba(255, 255, 255, 0.62)"
+        scrim = "rgba(255, 255, 255, 0.45)"   # keep the art visible; panels carry the contrast
         scrim2 = "rgba(255, 255, 255, 0.55)"
         link = p["deep"]
 

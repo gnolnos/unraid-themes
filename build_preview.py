@@ -85,8 +85,8 @@ function renderMock() {
       <span style="font-size:12px; opacity:.85;">Main · Shares · Users · Settings · Plugins · Docker · Tools</span>
       <span style="margin-left:auto; font-size:12px; opacity:.85;">root@tower</span>
     </div>
-    <div style="display:flex; gap:14px; padding:14px;">
-      <div id="menu" style="width:168px; padding:10px; border-radius:var(--radius);
+    <div style="display:flex; gap:22px; padding:32px 32px 40px;">
+      <div id="menu" style="width:186px; padding:12px; border-radius:var(--radius);
            background-color:var(--mild-background-color); border:1px solid var(--border-color);
            backdrop-filter:blur(14px) saturate(140%); color:var(--text-color); font-size:12.5px;">
         <div class="nav-item" style="padding:6px 8px; border-radius:6px; background:var(--hover-table-row-background-color);">Tổng quan</div>
@@ -96,7 +96,7 @@ function renderMock() {
         <div class="nav-item" style="padding:6px 8px;">Plugins</div>
         <div class="nav-item" style="padding:6px 8px;">Docker</div>
       </div>
-      <div id="displaybox" style="flex:1; padding:16px; border-radius:var(--radius);
+      <div id="displaybox" style="flex:1; max-width:72%; padding:20px; border-radius:var(--radius);
            background-color:var(--mild-background-color); border:1px solid var(--border-color);
            box-shadow:var(--small-shadow); backdrop-filter:blur(14px) saturate(140%); color:var(--text-color);">
         <div style="font-size:15px; margin-bottom:10px;">Thư mục chia sẻ</div>
@@ -131,6 +131,14 @@ function renderMock() {
                   border-radius:6px; background-color:var(--input-bg-color); color:var(--text-color);
                   border:1px solid var(--input-border-color); width:180px;">
         </div>
+      </div>
+      <div style="flex:1; max-width:24%; align-self:flex-start; padding:16px; border-radius:var(--radius);
+           background-color:var(--mild-background-color); border:1px solid var(--border-color);
+           backdrop-filter:blur(14px) saturate(140%); color:var(--text-color); font-size:12.5px;">
+        <div style="font-weight:600; margin-bottom:8px;">Trạng thái</div>
+        <div style="color:var(--alt-text-color);">Array: <span style="color:var(--link-text-color);">Started</span></div>
+        <div style="color:var(--alt-text-color); margin-top:4px;">Parity: hợp lệ</div>
+        <div style="color:var(--alt-text-color); margin-top:4px;">Temp: 41 °C</div>
       </div>
     </div>
     <div id="footer" style="padding:10px 18px; font-size:12px; color:var(--footer-text);
